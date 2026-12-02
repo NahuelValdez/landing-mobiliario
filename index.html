@@ -133,14 +133,21 @@
       border-top: 1px solid #D5CEBF !important; border-bottom: 0 !important;
       border-left: 0 !important; border-right: 0 !important; width: 100%;
       display: block !important; text-align: left !important; }
-    .hero-cta-1 { display: none !important; }
+    /* Antes se ocultaba en mobile porque estaba 'Ver proyectos' al lado.
+       Al sacar ese botón, este quedó como único llamado a la acción. */
     .nav-cb:checked ~ .sec-navlinks { max-height: 280px; opacity: 1; }
     /* Blur de fondo cuando el menú mobile está abierto */
     [data-screen-label].menu-open > *:not(.sec-nav) { filter: blur(6px); transition: filter .3s ease; }
     .nav-cb:checked ~ .nav-burger span:nth-child(1) { transform: translateY(9px) rotate(45deg); }
     .nav-cb:checked ~ .nav-burger span:nth-child(2) { opacity: 0; }
     .nav-cb:checked ~ .nav-burger span:nth-child(3) { transform: translateY(-9px) rotate(-45deg); }
-    .sec-hero { min-height: auto !important; grid-template-columns: 1fr !important; grid-template-areas: 'text' 'actions' !important; padding: 34px 22px 30px !important; gap: 18px !important; }
+    /* En mobile el hero medía solo su contenido, así que la sección siguiente
+       asomaba al entrar. Ahora ocupa la pantalla menos la barra (75px) y la
+       cinta de abajo (57px), que es como se comporta en desktop.
+       svh es el alto de pantalla con las barras del navegador visibles, que es
+       justo el estado al entrar; la línea con vh queda de respaldo. */
+    .sec-hero { min-height: calc(100vh - 132px) !important;
+      min-height: calc(100svh - 132px) !important; grid-template-columns: 1fr !important; grid-template-areas: 'text' 'actions' !important; padding: 34px 22px 30px !important; gap: 18px !important; }
     /* Navbar se oculta hacia arriba al scrollear (clase toggled por JS) */
     .sec-nav.nav-hidden { transform: translateY(-100%); }
     /* Hero: entrada en cascada (laptop primero, botón después), más arriba para que entre completa */
