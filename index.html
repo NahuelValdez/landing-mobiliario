@@ -287,8 +287,11 @@
   });
 
   document.addEventListener('click', function (e) {
-    var link = e.target.closest && e.target.closest('.sec-navlinks a');
-    if (link) { var cb = document.getElementById('navtoggle'); if (cb) { cb.checked = false; __syncMenuBlur(); } }
+    // Incluye los <button> del menú (Recorrido abre un overlay en vez de
+    // navegar): si el menú no se cierra, queda encima del overlay y el blur
+    // de fondo se lo aplica a él.
+    var item = e.target.closest && e.target.closest('.sec-navlinks a, .sec-navlinks button');
+    if (item) { var cb = document.getElementById('navtoggle'); if (cb) { cb.checked = false; __syncMenuBlur(); } }
   });
   // Cerrar el menú mobile al scrollear + ocultar/mostrar el navbar según dirección (mobile)
   var __lastY = window.scrollY;
