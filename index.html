@@ -156,6 +156,15 @@
     .marq { font-size: 20px !important; }
     .contact-row { flex-direction: column !important; align-items: flex-start !important; gap: 5px !important; }
   }
+
+  /* Overlay del recorrido laboral */
+  #recorrido-overlay[hidden] { display: none !important; }
+  @media (max-width: 640px) {
+    #recorrido-overlay { padding: 12px 10px; }
+    #recorrido { padding: 28px 20px 36px !important; }
+    #recorrido .rec-row { grid-template-columns: 1fr !important; gap: 6px !important; }
+    #recorrido .rec-num { font-size: 40px !important; }
+  }
 </style>
 <script>
   // Blur de fondo mientras el menú mobile está abierto (se sincroniza con
@@ -885,14 +894,7 @@
   </div>
 
   <!-- RECORRIDO (se abre con botón, no aparece al scrollear) -->
-  <style>#recorrido-overlay[hidden]{display:none !important;}
-  @media (max-width:640px){
-    #recorrido-overlay{padding:12px 10px;}
-    #recorrido{padding:28px 20px 36px !important;}
-    #recorrido .rec-row{grid-template-columns:1fr !important;gap:6px !important;}
-    #recorrido .rec-num{font-size:40px !important;}
-  }</style>
-  <div id="recorrido-overlay" role="dialog" aria-modal="true" aria-label="Experiencia laboral" hidden style="position:fixed;inset:0;z-index:950;background:rgba(28,44,51,.78);display:flex;align-items:flex-start;justify-content:center;padding:32px 20px;overflow-y:auto;">
+  <div id="recorrido-overlay" role="dialog" aria-modal="true" aria-label="Experiencia laboral" hidden style="position:fixed;inset:0;z-index:950;background:rgba(28,44,51,.78);display:none;align-items:flex-start;justify-content:center;padding:32px 20px;overflow-y:auto;">
     <div id="recorrido-panel" style="background:#ECE7DD;max-width:1020px;width:100%;border-radius:14px;box-shadow:0 30px 90px rgba(0,0,0,.45);position:relative;">
       <button id="recorrido-close" type="button" aria-label="Cerrar" style="position:absolute;top:16px;right:16px;width:48px;height:48px;border-radius:50%;border:1.5px solid #20303A;background:#ECE7DD;color:#20303A;font-size:22px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2;">&#215;</button>
 <div id="recorrido" style="padding:44px 44px 56px;">
@@ -952,32 +954,41 @@
 
 <script>
   (function () {
-    var ov = document.getElementById('recorrido-overlay');
-    if (!ov) return;
-    var closeBtn = document.getElementById('recorrido-close');
+    // Todo por delegación y buscando el nodo en el momento del evento: el
+    // contenido se renderiza después de que corre este script, así que
+    // guardar referencias acá dejaría los botones muertos.
     var lastFocus = null;
+    function ov() { return document.getElementById('recorrido-overlay'); }
+    function abierto() { var o = ov(); return o && !o.hidden; }
 
     function abrir(e) {
+      var o = ov();
+      if (!o) return;
       if (e) e.preventDefault();
       lastFocus = document.activeElement;
-      ov.hidden = false;
+      o.hidden = false;
+      o.style.display = 'flex';
       document.body.style.overflow = 'hidden';
-      if (closeBtn) closeBtn.focus();
+      var c = document.getElementById('recorrido-close');
+      if (c) c.focus();
     }
     function cerrar() {
-      ov.hidden = true;
+      var o = ov();
+      if (!o) return;
+      o.hidden = true;
+      o.style.display = 'none';
       document.body.style.overflow = '';
       if (lastFocus && lastFocus.focus) lastFocus.focus();
     }
 
     document.addEventListener('click', function (e) {
-      var t = e.target.closest ? e.target.closest('[data-open-recorrido]') : null;
-      if (t) { abrir(e); return; }
-      if (e.target === ov) cerrar();
+      if (!e.target || !e.target.closest) return;
+      if (e.target.closest('[data-open-recorrido]')) { abrir(e); return; }
+      if (e.target.closest('#recorrido-close')) { cerrar(); return; }
+      if (e.target === ov()) cerrar();
     });
-    if (closeBtn) closeBtn.addEventListener('click', cerrar);
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && !ov.hidden) cerrar();
+      if (e.key === 'Escape' && abierto()) cerrar();
     });
   })();
 </script>
