@@ -165,6 +165,44 @@
     #recorrido .rec-row { grid-template-columns: 1fr !important; gap: 6px !important; }
     #recorrido .rec-num { font-size: 40px !important; }
   }
+
+  /* ---- Carrusel de proyectos (solo desktop) ---------------------------- */
+  @media (min-width: 861px) {
+    #proyectos .cf-stage { display: block !important; position: relative;
+      height: clamp(360px, 46vh, 470px); perspective: 1500px; margin-top: 30px; }
+    #proyectos .cf-stage .pcard { position: absolute; top: 0; left: 50%;
+      width: min(540px, 44vw); transform-style: preserve-3d; cursor: pointer;
+      transition: transform .55s cubic-bezier(.22,.75,.24,1), opacity .55s; }
+    #proyectos .cf-stage .pcard.cf-on { cursor: default; }
+    #proyectos .cf-stage .pcard.cf-fuera { opacity: 0; pointer-events: none; }
+    /* el texto de cada card se muestra aparte, debajo del escenario */
+    #proyectos .cf-stage .pcard > p, #proyectos .cf-stage .pcard > h3 { display: none; }
+    #proyectos .cf-stage .pcard:not(.cf-on) .pcard-frame::after { content: "";
+      position: absolute; inset: 0; background: #ECE7DD; opacity: .26; z-index: 5; }
+    #proyectos .cf-pie { text-align: center; margin-top: 26px; min-height: 104px; }
+    #proyectos .cf-pie .cf-cat { font-family: 'Space Mono', monospace; font-size: 11px;
+      letter-spacing: .14em; text-transform: uppercase; color: #2F6D7A; }
+    #proyectos .cf-pie h3 { font-family: 'Sora', sans-serif; font-weight: 600;
+      font-size: 22px; color: #20303A; margin: 8px 0; }
+    #proyectos .cf-pie p { color: #4a565b; font-size: 14px; line-height: 1.6;
+      max-width: 620px; margin: 0 auto; }
+    #proyectos .cf-pie .cf-anim { animation: rise .45s cubic-bezier(.2,.7,.2,1) both; }
+    #proyectos .cf-ctrl { display: flex; align-items: center; justify-content: center;
+      gap: 22px; margin-top: 26px; }
+    #proyectos .cf-flecha { width: 52px; height: 52px; border-radius: 50%;
+      border: 1.5px solid #20303A; background: none; color: #20303A; font-size: 19px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: background .2s, color .2s, transform .2s; }
+    #proyectos .cf-flecha:hover { background: #20303A; color: #ECE7DD; transform: translateY(-2px); }
+    #proyectos .cf-flecha:focus-visible { outline: 3px solid #2F6D7A; outline-offset: 3px; }
+    #proyectos .cf-num { font-family: 'Space Mono', monospace; font-size: 13px;
+      color: #5f6b6f; min-width: 76px; text-align: center; }
+    #proyectos .cf-puntos { display: flex; gap: 8px; justify-content: center; margin-top: 20px; }
+    #proyectos .cf-punto { width: 9px; height: 9px; border-radius: 50%; background: #c3bdae;
+      border: 0; padding: 0; cursor: pointer; transition: background .25s, width .25s; }
+    #proyectos .cf-punto.on { background: #20303A; width: 26px; border-radius: 5px; }
+    #proyectos .cf-punto:focus-visible { outline: 3px solid #2F6D7A; outline-offset: 3px; }
+  }
 </style>
 <script>
   // Blur de fondo mientras el menú mobile está abierto (se sincroniza con
@@ -551,6 +589,7 @@
     var section = document.getElementById('proyectos');
     if (!section) return;
     if (window.matchMedia('(max-width:860px)').matches) return; // solo desktop
+    if (window.__coverflowActivo) return; // en el carrusel, el click centra la card
 
     // El overlay se crea una sola vez y se reutiliza (el runtime puede
     // re-renderizar #proyectos, por eso no guardamos estado en la sección).
@@ -992,6 +1031,124 @@
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && abierto()) cerrar();
     });
+  })();
+
+  // ---- Proyectos como carrusel 3D, solo en desktop -----------------------
+  // En mobile no se toca: queda la grilla de a dos.
+  // El runtime re-renderiza #proyectos, así que esto es idempotente y se
+  // reintenta igual que los otros inicializadores de la página.
+  (function () {
+    var MOBILE = '(max-width:860px)';
+    var activo = 0;
+
+    function esMobile() { return window.matchMedia(MOBILE).matches; }
+
+    function pintar(stage, cards, pie, num, puntos) {
+      var total = cards.length;
+      cards.forEach(function (c, i) {
+        var d = i - activo;
+        if (d >  total / 2) d -= total;      // circular: del último al primero
+        if (d < -total / 2) d += total;
+        var ad = Math.abs(d);
+        c.classList.toggle('cf-on', d === 0);
+        c.classList.toggle('cf-fuera', ad > 2);
+        if (ad > 2) { c.style.transform = 'translateX(-50%)'; c.style.zIndex = 0; return; }
+        c.style.transform = 'translateX(calc(-50% + ' + (d * 42) + '%)) translateZ(' +
+          (-ad * 170) + 'px) rotateY(' + (-d * 17) + 'deg) scale(' + (1 - ad * 0.21) + ')';
+        c.style.opacity = d === 0 ? 1 : (ad === 1 ? 0.78 : 0.42);
+        c.style.zIndex = 10 - ad;
+      });
+
+      var card = cards[activo];
+      var cat = card.querySelector('p'), tit = card.querySelector('h3');
+      var ps = card.querySelectorAll('p'), desc = ps[ps.length - 1];
+      pie.innerHTML = '<div class="cf-anim"><div class="cf-cat">' +
+        (cat ? cat.textContent : '') + '</div><h3>' + (tit ? tit.textContent : '') +
+        '</h3><p>' + (desc && desc !== cat ? desc.innerHTML : '') + '</p></div>';
+      num.textContent = String(activo + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+      [].forEach.call(puntos.children, function (p, i) { p.classList.toggle('on', i === activo); });
+    }
+
+    function init() {
+      var sec = document.getElementById('proyectos');
+      if (!sec) return;
+      var grid = sec.querySelector('.grid-3');
+      if (!grid) return;
+
+      if (esMobile()) {                       // volver a la grilla si achicaron la ventana
+        if (grid.classList.contains('cf-stage')) {
+          grid.classList.remove('cf-stage');
+          [].forEach.call(grid.children, function (c) {
+            c.style.transform = ''; c.style.opacity = ''; c.style.zIndex = '';
+            c.classList.remove('cf-on', 'cf-fuera');
+          });
+          var viejo = sec.querySelector('.cf-extra');
+          if (viejo) viejo.remove();
+          window.__coverflowActivo = false;
+        }
+        return;
+      }
+
+      var cards = [].slice.call(grid.querySelectorAll('.pcard'));
+      if (!cards.length) return;
+      if (grid.classList.contains('cf-stage') && sec.querySelector('.cf-extra')) return; // ya está
+
+      window.__coverflowActivo = true;
+      grid.classList.add('cf-stage');
+      if (activo >= cards.length) activo = 0;
+
+      var extra = sec.querySelector('.cf-extra');
+      if (extra) extra.remove();
+      extra = document.createElement('div');
+      extra.className = 'cf-extra';
+      extra.innerHTML =
+        '<div class="cf-pie" aria-live="polite"></div>' +
+        '<div class="cf-ctrl">' +
+          '<button type="button" class="cf-flecha" data-cf="-1" aria-label="Proyecto anterior">&#8592;</button>' +
+          '<span class="cf-num"></span>' +
+          '<button type="button" class="cf-flecha" data-cf="1" aria-label="Proyecto siguiente">&#8594;</button>' +
+        '</div><div class="cf-puntos"></div>';
+      grid.parentNode.insertBefore(extra, grid.nextSibling);
+
+      var pie = extra.querySelector('.cf-pie');
+      var num = extra.querySelector('.cf-num');
+      var puntos = extra.querySelector('.cf-puntos');
+
+      cards.forEach(function (c, i) {
+        var p = document.createElement('button');
+        p.type = 'button';
+        p.className = 'cf-punto';
+        p.setAttribute('aria-label', 'Ir al proyecto ' + (i + 1));
+        p.addEventListener('click', function () { activo = i; refrescar(); });
+        puntos.appendChild(p);
+
+        c.addEventListener('click', function (e) {
+          if (c.classList.contains('cf-on')) return;   // la activa no reacciona
+          e.preventDefault(); e.stopPropagation();
+          activo = i; refrescar();
+        }, true);
+      });
+
+      function refrescar() { pintar(grid, cards, pie, num, puntos); }
+      function mover(paso) { activo = (activo + paso + cards.length) % cards.length; refrescar(); }
+
+      [].forEach.call(extra.querySelectorAll('.cf-flecha'), function (b) {
+        b.addEventListener('click', function () { mover(parseInt(b.dataset.cf, 10)); });
+      });
+      document.addEventListener('keydown', function (e) {
+        if (esMobile() || !document.body.contains(grid)) return;
+        var ov = document.getElementById('recorrido-overlay');
+        if (ov && ov.style.display === 'flex') return;   // el overlay manda
+        if (e.key === 'ArrowLeft')  mover(-1);
+        if (e.key === 'ArrowRight') mover(1);
+      });
+
+      refrescar();
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+    [0, 300, 800, 1500, 2500, 4000, 6000].forEach(function (ms) { setTimeout(init, ms); });
+    window.addEventListener('resize', function () { clearTimeout(window.__cfRz); window.__cfRz = setTimeout(init, 250); });
   })();
 </script>
 </x-dc>
