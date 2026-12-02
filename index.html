@@ -199,13 +199,16 @@
     #proyectos .cf-stage .pcard > p, #proyectos .cf-stage .pcard > h3 { display: none; }
     #proyectos .cf-stage .pcard:not(.cf-on) .pcard-frame::after { content: "";
       position: absolute; inset: 0; background: #ECE7DD; opacity: .26; z-index: 5; }
-    #proyectos .cf-pie { text-align: center; margin-top: 26px; min-height: 104px; }
+    /* Alto fijo: si el bloque crece o se achica segun el texto de cada
+       proyecto, las flechas se corren de abajo del cursor al pasar de uno a otro. */
+    #proyectos .cf-pie { text-align: center; margin-top: 26px; height: 152px; overflow: hidden; }
     #proyectos .cf-pie .cf-cat { font-family: 'Space Mono', monospace; font-size: 11px;
       letter-spacing: .14em; text-transform: uppercase; color: #2F6D7A; }
     #proyectos .cf-pie h3 { font-family: 'Sora', sans-serif; font-weight: 600;
       font-size: 22px; color: #20303A; margin: 8px 0; }
     #proyectos .cf-pie p { color: #4a565b; font-size: 14px; line-height: 1.6;
-      max-width: 620px; margin: 0 auto; }
+      max-width: 620px; margin: 0 auto; display: -webkit-box; -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical; overflow: hidden; }
     #proyectos .cf-pie .cf-anim { animation: rise .45s cubic-bezier(.2,.7,.2,1) both; }
     #proyectos .cf-ctrl { display: flex; align-items: center; justify-content: center;
       gap: 22px; margin-top: 26px; }
@@ -217,10 +220,14 @@
     #proyectos .cf-flecha:focus-visible { outline: 3px solid #2F6D7A; outline-offset: 3px; }
     #proyectos .cf-num { font-family: 'Space Mono', monospace; font-size: 13px;
       color: #5f6b6f; min-width: 76px; text-align: center; }
-    #proyectos .cf-puntos { display: flex; gap: 8px; justify-content: center; margin-top: 20px; }
-    #proyectos .cf-punto { width: 9px; height: 9px; border-radius: 50%; background: #c3bdae;
-      border: 0; padding: 0; cursor: pointer; transition: background .25s, width .25s; }
-    #proyectos .cf-punto.on { background: #20303A; width: 26px; border-radius: 5px; }
+    #proyectos .cf-puntos { display: flex; gap: 0; justify-content: center; margin-top: 8px; }
+    /* El punto se ve chico pero el blanco tocable es de 44px: por debajo de eso
+       es incomodo en touch y queda fuera de lo accesible. */
+    #proyectos .cf-punto { width: 44px; height: 44px; border: 0; padding: 0; background: none;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    #proyectos .cf-punto::before { content: ""; width: 9px; height: 9px; border-radius: 50%;
+      background: #c3bdae; transition: background .25s, width .25s; }
+    #proyectos .cf-punto.on::before { background: #20303A; width: 26px; border-radius: 5px; }
     #proyectos .cf-punto:focus-visible { outline: 3px solid #2F6D7A; outline-offset: 3px; }
   }
 
@@ -1270,6 +1277,10 @@
         var ad = Math.abs(d);
         c.classList.toggle('cf-on', d === 0);
         c.classList.toggle('cf-fuera', ad > 2);
+        // Un lector de pantalla anunciaba los seis proyectos como si estuvieran
+        // todos a la vista, y ademas el texto de abajo repite el activo.
+        if (d === 0) { c.removeAttribute('aria-hidden'); }
+        else { c.setAttribute('aria-hidden', 'true'); }
         if (ad > 2) { c.style.transform = 'translateX(-50%)'; c.style.zIndex = 0; return; }
         c.style.transform = 'translateX(calc(-50% + ' + (d * 42) + '%)) translateZ(' +
           (-ad * 170) + 'px) rotateY(' + (-d * 17) + 'deg) scale(' + (1 - ad * 0.21) + ')';
