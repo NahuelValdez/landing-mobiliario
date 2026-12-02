@@ -140,28 +140,24 @@
     .hero-actions { animation: heroLiftIn .7s cubic-bezier(.2,.7,.2,1) .5s both; justify-content: center !important; }
     .sec-pad { padding: 48px 22px !important; }
     .grid-3 { grid-template-columns: 1fr !important; }
-    /* Proyectos en mobile: dos por fila, foto cuadrada, para que entren más
-       sin achicar la imagen al punto de no leerse. */
-    #proyectos .grid-3 { grid-template-columns: 1fr 1fr !important; gap: 13px !important; }
-    #proyectos .pcard-frame { aspect-ratio: 1 / 1 !important; border-radius: 11px !important; }
-    #proyectos .pcard > p:first-of-type { font-size: 10px !important; margin: 9px 0 3px !important; }
-    #proyectos .pcard h3 { font-size: 13.5px !important; line-height: 1.3 !important; }
-    #proyectos .pcard > p:last-of-type { font-size: 11.5px !important; line-height: 1.4 !important;
-      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    /* Proyectos en mobile: grilla densa, a sangre, sin texto bajo cada foto.
+       El detalle de cada proyecto se abre a pantalla completa al tocarlo. */
+    #proyectos .grid-3 { grid-template-columns: repeat(3, 1fr) !important; gap: 2px !important;
+      margin-left: -22px !important; margin-right: -22px !important; }
+    #proyectos .pcard { cursor: pointer; }
+    #proyectos .pcard-frame { aspect-ratio: 1 / 1 !important; border-radius: 0 !important; }
+    #proyectos .pcard > p, #proyectos .pcard > h3 { display: none !important; }
+    #proyectos .pcard-frame button { display: none !important; }
 
     /* Red de seguridad de mobile.
-       El carrusel es exclusivo de desktop, pero escribe transformaciones y
-       opacidades directo en las cards. Si por cualquier motivo el JS no llega
-       a limpiarlas al cruzar el breakpoint, acá abajo no se nota: las cards
-       se muestran enteras, en la grilla, sin importar lo que haya quedado.
-       También anula la animación de entrada ligada al scroll, que si no se
-       dispara deja las cards en opacidad 0. */
+       El carrusel es exclusivo de desktop pero escribe transform, opacity y
+       position directo en las cards. Si el JS no llega a limpiarlas al cruzar
+       el breakpoint, acá abajo no se nota. También anula la animación de
+       entrada ligada al scroll, que si no se dispara deja todo en opacidad 0. */
     #proyectos .grid-3 { display: grid !important; height: auto !important; perspective: none !important; }
     #proyectos .pcard { position: relative !important; top: auto !important; left: auto !important;
       width: auto !important; transform: none !important; opacity: 1 !important;
       animation: none !important; z-index: auto !important; }
-    #proyectos .pcard > p, #proyectos .pcard > h3 { display: block !important; }
-    #proyectos .pcard > p:last-of-type { display: -webkit-box !important; }
     #proyectos .pcard .pcard-frame::after { content: none !important; }
     #proyectos .cf-extra { display: none !important; }
     .sec-contact { padding: 56px 22px !important; }
@@ -222,6 +218,43 @@
     #proyectos .cf-punto.on { background: #20303A; width: 26px; border-radius: 5px; }
     #proyectos .cf-punto:focus-visible { outline: 3px solid #2F6D7A; outline-offset: 3px; }
   }
+
+  /* ---- Proyecto a pantalla completa ---------------------------------- */
+  #proy-full[hidden] { display: none !important; }
+  #proy-full { position: fixed; inset: 0; z-index: 980; background: #1C262C; display: none;
+    flex-direction: column; }
+  #proy-full .pf-img { position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; display: block; }
+  /* Las imágenes van de interiores oscuros a dibujos de línea sobre blanco,
+     así que el velo tiene que garantizar contraste con cualquiera de las dos. */
+  #proy-full .pf-velo { position: absolute; inset: auto 0 0 0; height: 74%; pointer-events: none;
+    background: linear-gradient(to top, rgba(28,38,44,.985) 0%, rgba(28,38,44,.96) 34%,
+      rgba(28,38,44,.78) 56%, rgba(28,38,44,.38) 78%, rgba(28,38,44,0) 100%); }
+  #proy-full .pf-x { position: absolute; top: 14px; right: 14px; width: 48px; height: 48px;
+    border-radius: 50%; border: 1.5px solid rgba(236,231,221,.5); background: rgba(28,38,44,.45);
+    color: #ECE7DD; font-size: 21px; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; z-index: 4; -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+  #proy-full .pf-txt { position: absolute; left: 20px; right: 20px; bottom: 86px; z-index: 3; }
+  #proy-full .pf-cat { font-family: 'Space Mono', monospace; font-size: 10.5px; letter-spacing: .13em;
+    text-transform: uppercase; color: #9ec8d2; }
+  #proy-full .pf-ttl { font-family: 'Sora', sans-serif; font-weight: 600; font-size: 21px;
+    line-height: 1.22; color: #ECE7DD; margin: 8px 0; }
+  #proy-full .pf-dsc { color: #c8cfd2; font-size: 13.5px; line-height: 1.55; }
+  #proy-full .pf-minis { display: flex; gap: 7px; margin-top: 14px; }
+  #proy-full .pf-mini { width: 46px; height: 46px; border-radius: 6px; overflow: hidden; padding: 0;
+    border: 1.5px solid transparent; background: none; cursor: pointer; flex: none; opacity: .55; }
+  #proy-full .pf-mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #proy-full .pf-mini.on { border-color: #ECE7DD; opacity: 1; }
+  #proy-full .pf-pie { position: absolute; left: 0; right: 0; bottom: 18px; z-index: 3;
+    display: flex; align-items: center; justify-content: space-between; padding: 0 16px; }
+  #proy-full .pf-num { font-family: 'Space Mono', monospace; font-size: 11px; color: #9fb0b5;
+    letter-spacing: .09em; }
+  #proy-full .pf-nav { display: flex; gap: 10px; }
+  #proy-full .pf-ir { width: 48px; height: 48px; border-radius: 50%;
+    border: 1.5px solid rgba(236,231,221,.5); background: rgba(28,38,44,.45); color: #ECE7DD;
+    font-size: 17px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  #proy-full .pf-x:focus-visible, #proy-full .pf-ir:focus-visible,
+  #proy-full .pf-mini:focus-visible { outline: 3px solid #9ec8d2; outline-offset: 2px; }
 </style>
 <script>
   // Blur de fondo mientras el menú mobile está abierto (se sincroniza con
@@ -1050,6 +1083,135 @@
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && abierto()) cerrar();
     });
+  })();
+
+  // ---- Proyecto a pantalla completa (se abre desde la grilla en mobile) ---
+  // Lecciones ya aprendidas en esta página y aplicadas acá:
+  //  · el display va inline y lo alterna el JS (el atributo hidden se pierde
+  //    en el render y una regla CSS del body tampoco sobrevive);
+  //  · todo por delegación, buscando los nodos recién en el evento, porque el
+  //    contenido se renderiza después de que corre este script.
+  (function () {
+    var ov = null, proyectos = [], iProy = 0, iImg = 0;
+
+    function leerProyectos() {
+      return [].slice.call(document.querySelectorAll('#proyectos .pcard')).map(function (c) {
+        var ps = c.querySelectorAll(':scope > p');
+        return {
+          cat: ps[0] ? ps[0].textContent.trim() : '',
+          titulo: (c.querySelector(':scope > h3') || {}).textContent || '',
+          desc: ps.length > 1 ? ps[ps.length - 1].textContent.trim() : '',
+          imgs: [].slice.call(c.querySelectorAll('.pcard-track img')).map(function (im) {
+            return { src: im.getAttribute('src'), alt: im.getAttribute('alt') || '' };
+          })
+        };
+      });
+    }
+
+    function construir() {
+      if (document.getElementById('proy-full')) return document.getElementById('proy-full');
+      var d = document.createElement('div');
+      d.id = 'proy-full';
+      d.setAttribute('role', 'dialog');
+      d.setAttribute('aria-modal', 'true');
+      d.innerHTML =
+        '<img class="pf-img" alt="">' +
+        '<div class="pf-velo"></div>' +
+        '<button type="button" class="pf-x" aria-label="Cerrar">&#215;</button>' +
+        '<div class="pf-txt">' +
+          '<div class="pf-cat"></div><h3 class="pf-ttl"></h3><p class="pf-dsc"></p>' +
+          '<div class="pf-minis"></div>' +
+        '</div>' +
+        '<div class="pf-pie"><span class="pf-num"></span><div class="pf-nav">' +
+          '<button type="button" class="pf-ir" data-pf="-1" aria-label="Proyecto anterior">&#8592;</button>' +
+          '<button type="button" class="pf-ir" data-pf="1" aria-label="Proyecto siguiente">&#8594;</button>' +
+        '</div></div>';
+      document.body.appendChild(d);
+      return d;
+    }
+
+    function pintar() {
+      var p = proyectos[iProy];
+      if (!p) return;
+      if (iImg >= p.imgs.length) iImg = 0;
+      var im = p.imgs[iImg] || { src: '', alt: '' };
+      ov.querySelector('.pf-img').src = im.src;
+      ov.querySelector('.pf-img').alt = im.alt;
+      ov.querySelector('.pf-cat').textContent = p.cat;
+      ov.querySelector('.pf-ttl').textContent = p.titulo;
+      ov.querySelector('.pf-dsc').textContent = p.desc;
+      ov.querySelector('.pf-num').textContent =
+        String(iProy + 1).padStart(2, '0') + ' / ' + String(proyectos.length).padStart(2, '0');
+
+      var cont = ov.querySelector('.pf-minis');
+      cont.innerHTML = '';
+      if (p.imgs.length > 1) {
+        p.imgs.forEach(function (x, k) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'pf-mini' + (k === iImg ? ' on' : '');
+          b.setAttribute('aria-label', 'Imagen ' + (k + 1) + ' de ' + p.imgs.length);
+          b.innerHTML = '<img src="' + x.src + '" alt="">';
+          b.addEventListener('click', function () { iImg = k; pintar(); });
+          cont.appendChild(b);
+        });
+      }
+    }
+
+    function abrir(i) {
+      proyectos = leerProyectos();
+      if (!proyectos.length) return;
+      ov = construir();
+      iProy = i; iImg = 0;
+      ov.hidden = false;
+      ov.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+      pintar();
+      ov.querySelector('.pf-x').focus();
+    }
+    function cerrar() {
+      if (!ov) return;
+      ov.hidden = true;
+      ov.style.display = 'none';
+      document.body.style.overflow = '';
+    }
+    function abiertoYa() { return !!ov && ov.style.display === 'flex'; }
+    function mover(paso) {
+      iProy = (iProy + paso + proyectos.length) % proyectos.length;
+      iImg = 0; pintar();
+    }
+
+    document.addEventListener('click', function (e) {
+      if (!e.target || !e.target.closest) return;
+      if (e.target.closest('.pf-x')) { cerrar(); return; }
+      var ir = e.target.closest('.pf-ir');
+      if (ir) { mover(parseInt(ir.dataset.pf, 10)); return; }
+      if (abiertoYa()) return;
+      if (!window.matchMedia('(max-width:860px)').matches) return;  // en desktop manda el carrusel
+      var card = e.target.closest('#proyectos .pcard');
+      if (!card) return;
+      var todas = [].slice.call(document.querySelectorAll('#proyectos .pcard'));
+      e.preventDefault();
+      abrir(todas.indexOf(card));
+    }, true);
+
+    document.addEventListener('keydown', function (e) {
+      if (!abiertoYa()) return;
+      if (e.key === 'Escape') cerrar();
+      if (e.key === 'ArrowLeft') mover(-1);
+      if (e.key === 'ArrowRight') mover(1);
+    });
+
+    // deslizar horizontal para cambiar de proyecto
+    var x0 = null;
+    document.addEventListener('touchstart', function (e) {
+      if (abiertoYa()) x0 = e.touches[0].clientX;
+    }, { passive: true });
+    document.addEventListener('touchend', function (e) {
+      if (!abiertoYa() || x0 === null) return;
+      var dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 50) mover(dx < 0 ? 1 : -1);
+    }, { passive: true });
   })();
 
   // ---- Proyectos como carrusel 3D, solo en desktop -----------------------
