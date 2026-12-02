@@ -257,6 +257,19 @@
     font-size: 17px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
   #proy-full .pf-x:focus-visible, #proy-full .pf-ir:focus-visible,
   #proy-full .pf-mini:focus-visible { outline: 3px solid #9ec8d2; outline-offset: 2px; }
+
+  /* Lugares reservados para los proyectos que faltan subir.
+     Solo en mobile y para que Nahu vaya viendo la densidad de la grilla:
+     en desktop se ocultan, porque el carrusel pasaría por diapositivas vacías.
+     Se quitan en cuanto lleguen las imágenes. */
+  .ph-card { pointer-events: none; }
+  .ph-card .pcard-frame { background: #D9D2C4 !important; }
+  .ph-card .ph-marca { position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 7px; color: #8d8777;
+    font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: .12em;
+    text-transform: uppercase; text-align: center; padding: 0 6px; }
+  .ph-card .ph-marca .cruz { font-size: 21px; line-height: 1; }
+  @media (min-width: 861px) { .ph-card { display: none !important; } }
 </style>
 <script>
   // Blur de fondo mientras el menú mobile está abierto (se sincroniza con
@@ -950,6 +963,21 @@
         </div>
         <p style="font-family:'Space Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#2F6D7A;margin:14px 0 6px;">Corporativo</p><h3 style="font-family:'Sora',sans-serif;font-weight:600;font-size:16px;color:#20303A;">Escritorios para empresa de ingeniería</h3><p style="color:#4a565b;font-size:13px;line-height:1.5;margin-top:6px;">Gestión de producción de herrería, nos propusieron un diseño estándar y le dimos otra impronta para modernizar el espacio. Caños de 70x30x1.6</p>
       </div>
+      <div class="pcard ph-card" aria-hidden="true">
+        <div class="pcard-frame" style="position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;">
+          <div class="ph-marca"><span class="cruz">+</span><span>Foto de obra</span></div>
+        </div>
+      </div>
+      <div class="pcard ph-card" aria-hidden="true">
+        <div class="pcard-frame" style="position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;">
+          <div class="ph-marca"><span class="cruz">+</span><span>Render</span></div>
+        </div>
+      </div>
+      <div class="pcard ph-card" aria-hidden="true">
+        <div class="pcard-frame" style="position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;">
+          <div class="ph-marca"><span class="cruz">+</span><span>Despiece</span></div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -969,6 +997,8 @@
     </div>
     <div style="position:relative;display:flex;justify-content:center;margin-top:40px;">
       <button type="button" data-open-recorrido style="font-family:'Space Mono',monospace;font-size:13px;letter-spacing:0.04em;color:#20303A;background:none;padding:16px 28px;min-height:48px;border-radius:999px;border:1.5px solid #20303A;cursor:pointer;transition:background .2s,color .2s;">Ver mi recorrido laboral &#8594;</button>
+
+
     </div>
   </div>
 
@@ -1097,7 +1127,7 @@
     var ov = null, proyectos = [], iProy = 0, iImg = 0;
 
     function leerProyectos() {
-      return [].slice.call(document.querySelectorAll('#proyectos .pcard')).map(function (c) {
+      return [].slice.call(document.querySelectorAll('#proyectos .pcard:not(.ph-card)')).map(function (c) {
         var ps = c.querySelectorAll(':scope > p');
         return {
           cat: ps[0] ? ps[0].textContent.trim() : '',
@@ -1191,8 +1221,8 @@
       if (abiertoYa()) return;
       if (!window.matchMedia('(max-width:860px)').matches) return;  // en desktop manda el carrusel
       var card = e.target.closest('#proyectos .pcard');
-      if (!card) return;
-      var todas = [].slice.call(document.querySelectorAll('#proyectos .pcard'));
+      if (!card || card.classList.contains('ph-card')) return;
+      var todas = [].slice.call(document.querySelectorAll('#proyectos .pcard:not(.ph-card)'));
       e.preventDefault();
       abrir(todas.indexOf(card));
     }, true);
@@ -1272,7 +1302,9 @@
         return;
       }
 
-      var cards = [].slice.call(grid.querySelectorAll('.pcard'));
+      // Los lugares reservados quedan afuera: en desktop no se muestran y el
+      // carrusel no debe pasar por diapositivas vacías.
+      var cards = [].slice.call(grid.querySelectorAll('.pcard:not(.ph-card)'));
       if (!cards.length) return;
       if (grid.classList.contains('cf-stage') && sec.querySelector('.cf-extra')) return; // ya está
 
