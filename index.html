@@ -78,7 +78,7 @@
   @keyframes ptrackLoop5 { 0%,19.412%{transform:translateX(-16.667%);} 20.147%,39.559%{transform:translateX(-33.333%);} 40.294%,59.706%{transform:translateX(-50%);} 60.441%,79.853%{transform:translateX(-66.667%);} 80.588%,100%{transform:translateX(-83.333%);} }
   @keyframes ptrack3 { 0%,18%{transform:translateX(0);} 26%,44%{transform:translateX(-33.333%);} 52%,100%{transform:translateX(-66.666%);} }
   @media (prefers-reduced-motion: reduce) { .pcard:hover .pt2, .pcard:hover .pt3 { animation: none; } }
-  @media (prefers-reduced-motion: reduce) { .hero-laptop, .hero-visual, .hero-actions, .hero-title, .hero-eyebrow, .hero-lede, .hero-rule { animation: none !important; opacity: 1 !important; transform: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .hero-cta-mob, .hero-laptop, .hero-visual, .hero-actions, .hero-title, .hero-eyebrow, .hero-lede, .hero-rule { animation: none !important; opacity: 1 !important; transform: none !important; } }
 
 
   /* Links del navbar: agrandan sutil al pasar el mouse (solo desktop, indica que se puede clickear) */
@@ -291,6 +291,37 @@
     text-transform: uppercase; text-align: center; padding: 0 6px; }
   .ph-card .ph-marca .cruz { font-size: 21px; line-height: 1; }
   @media (min-width: 861px) { .ph-card { display: none !important; } }
+
+  /* Señal para bajar al primer bloque de obra, solo en mobile.
+     Tomado del otro portfolio: fondo casi transparente, borde tenue y un
+     rebote suave. Allá entra a 1,2s; acá a 2,8s, para dar tiempo a leer el
+     título antes de que aparezca algo en movimiento. */
+  .hero-cta-mob { display: none; }
+  @keyframes cueEntrar { from { opacity: 0; transform: translateY(22px); }
+                         to   { opacity: 1; transform: translateY(0); } }
+  @keyframes cueRebote { 0%, 100% { transform: translateY(0); }
+                         50% { transform: translateY(6px); } }
+  @media (max-width: 860px) {
+    .hero-cta-1 { display: none !important; }
+    /* grid-area: auto es necesario: un absoluto dentro de una grilla que tiene
+       área asignada se posiciona respecto de esa celda, no del hero, y el botón
+       terminaba encima del párrafo. */
+    .hero-actions { position: absolute !important; grid-area: auto !important;
+      left: 0; right: 0; bottom: 26px; justify-content: center !important; }
+    .hero-cta-mob { display: inline-flex; align-items: center; justify-content: center;
+      min-height: 46px; padding: 13px 24px; border-radius: 999px;
+      font-family: 'Space Mono', monospace; font-size: 12.5px; letter-spacing: 0.08em;
+      text-transform: uppercase; color: #20303A;
+      background: rgba(32, 48, 58, .055);
+      border: 1.5px solid rgba(32, 48, 58, .26);
+      -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+      opacity: 0; transform: translateY(22px);
+      animation: cueEntrar .6s ease-out 2.8s forwards,
+                 cueRebote 1.8s ease-in-out 3.4s infinite; }
+    /* Una vez que se abandona el inicio, no vuelve a aparecer */
+    .hero-actions.cue-oculto { opacity: 0; pointer-events: none; transition: opacity .5s ease; }
+    .hero-actions.cue-oculto .hero-cta-mob { animation-play-state: paused; }
+  }
 </style>
 <script>
   // Blur de fondo mientras el menú mobile está abierto (se sincroniza con
@@ -914,6 +945,7 @@
     </div>
     <div class="hero-actions" style="grid-area:actions;display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-start;">
       <a href="#contacto" class="hero-cta-1" style="font-family:'Space Mono',monospace;font-size:13px;letter-spacing:0.04em;background:#20303A;color:#ECE7DD;padding:16px 26px;border-radius:999px;transition:transform .2s,background .2s;" style-hover="transform:translateY(-3px);background:#2F6D7A;">Hablemos</a>
+      <a href="#proyectos" class="hero-cta-mob" aria-label="Ver proyectos">Ver proyectos</a>
     </div>
   </div>
 
@@ -1379,6 +1411,24 @@
     var mq = window.matchMedia(MOBILE);
     if (mq.addEventListener) mq.addEventListener('change', init);
     else if (mq.addListener) mq.addListener(init);
+  })();
+</script>
+
+<script>
+  // La señal de "ver proyectos" del hero se apaga para siempre la primera vez
+  // que se abandona el inicio, como en el otro portfolio.
+  (function () {
+    function armar() {
+      var hero = document.getElementById('inicio');
+      var acc = document.querySelector('.hero-actions');
+      if (!hero || !acc || acc.dataset.cue) return;
+      acc.dataset.cue = '1';
+      window.addEventListener('scroll', function () {
+        if (window.scrollY > hero.offsetHeight * 0.55) acc.classList.add('cue-oculto');
+      }, { passive: true });
+    }
+    document.addEventListener('DOMContentLoaded', armar);
+    [0, 400, 1200, 2500, 4000].forEach(function (ms) { setTimeout(armar, ms); });
   })();
 </script>
 </x-dc>
