@@ -123,8 +123,11 @@
     .sec-nav { padding: 15px 20px !important; position: relative; }
     .nav-burger { display: flex; }
     .sec-navlinks { position: absolute; top: 100%; left: 0; right: 0; z-index: 2; flex-direction: column !important; gap: 0 !important; background: #ECE7DD; border-bottom: 1px solid #20303A; padding: 0 !important; font-size: 16px !important; letter-spacing: 0.06em; max-height: 0; overflow: hidden; opacity: 0; transition: max-height .35s ease, opacity .3s; }
+    /* El !important del borde superior es necesario: el botón de Recorrido
+       trae border:none en su propio estilo y se comía la línea divisoria. */
     .sec-navlinks > a, .sec-navlinks > button { padding: 22px 20px !important;
-      border-top: 1px solid #D5CEBF; border-bottom: 0 !important; width: 100%;
+      border-top: 1px solid #D5CEBF !important; border-bottom: 0 !important;
+      border-left: 0 !important; border-right: 0 !important; width: 100%;
       display: block !important; text-align: left !important; }
     .hero-cta-1 { display: none !important; }
     .nav-cb:checked ~ .sec-navlinks { max-height: 280px; opacity: 1; }
