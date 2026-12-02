@@ -169,10 +169,13 @@
   /* ---- Carrusel de proyectos (solo desktop) ---------------------------- */
   @media (min-width: 861px) {
     #proyectos .cf-stage { display: block !important; position: relative;
-      height: clamp(360px, 46vh, 470px); perspective: 1500px; margin-top: 30px; }
+      height: calc(min(540px, 44vw) * 0.75 + 26px); perspective: 1500px; margin-top: 30px; }
     #proyectos .cf-stage .pcard { position: absolute; top: 0; left: 50%;
       width: min(540px, 44vw); transform-style: preserve-3d; cursor: pointer;
-      transition: transform .55s cubic-bezier(.22,.75,.24,1), opacity .55s; }
+      transition: transform .55s cubic-bezier(.22,.75,.24,1), opacity .55s;
+      /* Imprescindible: una animación CSS le gana al style inline, así que la
+         animación de entrada "rise" dejaba sin efecto el transform del carrusel. */
+      animation: none !important; }
     #proyectos .cf-stage .pcard.cf-on { cursor: default; }
     #proyectos .cf-stage .pcard.cf-fuera { opacity: 0; pointer-events: none; }
     /* el texto de cada card se muestra aparte, debajo del escenario */
