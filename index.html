@@ -107,8 +107,12 @@
   .copy-ico.copied .ico-check { display: block; }
 
   /* Nav hamburger (mobile) */
-  .nav-burger { display: none; flex-direction: column; justify-content: center; gap: 5px; width: 34px; height: 34px; cursor: pointer; }
-  .nav-burger span { display: block; height: 2px; width: 22px; background: #20303A; transition: transform .3s, opacity .3s; }
+  /* La hamburguesa sigue al logo: 21px de alto (30px x 0.7125, la altura de
+     mayusculas de Bai Jamjuree) y astas de 3px, el espesor de un peso 700 a
+     ese cuerpo. El area tocable es de 44px por accesibilidad. */
+  .nav-burger { display: none; flex-direction: column; justify-content: center; align-items: center;
+    gap: 6px; width: 44px; height: 44px; margin-right: -9px; cursor: pointer; }
+  .nav-burger span { display: block; height: 3px; width: 26px; background: #20303A; transition: transform .3s, opacity .3s; }
   /* Navbar auto-ocultable al scrollear (desktop y mobile): baja del hero → se oculta
      hacia arriba; scroll hacia arriba → reaparece. La clase la togglea el JS de scroll. */
   .sec-nav { transition: transform .35s ease; }
@@ -133,9 +137,9 @@
     .nav-cb:checked ~ .sec-navlinks { max-height: 280px; opacity: 1; }
     /* Blur de fondo cuando el menú mobile está abierto */
     [data-screen-label].menu-open > *:not(.sec-nav) { filter: blur(6px); transition: filter .3s ease; }
-    .nav-cb:checked ~ .nav-burger span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .nav-cb:checked ~ .nav-burger span:nth-child(1) { transform: translateY(9px) rotate(45deg); }
     .nav-cb:checked ~ .nav-burger span:nth-child(2) { opacity: 0; }
-    .nav-cb:checked ~ .nav-burger span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+    .nav-cb:checked ~ .nav-burger span:nth-child(3) { transform: translateY(-9px) rotate(-45deg); }
     .sec-hero { min-height: auto !important; grid-template-columns: 1fr !important; grid-template-areas: 'text' 'actions' !important; padding: 34px 22px 30px !important; gap: 18px !important; }
     /* Navbar se oculta hacia arriba al scrollear (clase toggled por JS) */
     .sec-nav.nav-hidden { transform: translateY(-100%); }
@@ -882,7 +886,7 @@
 
   <!-- NAV -->
   <div class="sec-nav" style="position:sticky;top:0;z-index:50;width:100vw;margin-left:calc(50% - 50vw);box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;padding:20px max(48px, calc(48px + (100vw - 1240px)/2));border-bottom:1px solid #20303A;background:rgba(236,231,221,.7);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);">
-    <a href="#inicio" class="nav-logo" style="font-family:'Bai Jamjuree',sans-serif;font-size:22px;font-weight:600;color:#20303A;letter-spacing:-0.01em;white-space:nowrap;">Nahu <span style="font-style:italic;font-weight:400;color:#2F6D7A;">/</span> <span style="color:#20303A;">DI</span></a>
+    <a href="#inicio" class="nav-logo" style="font-family:'Bai Jamjuree',sans-serif;font-size:30px;font-weight:700;color:#20303A;letter-spacing:0.02em;text-transform:uppercase;white-space:nowrap;line-height:1;">Nahu <span style="font-style:italic;font-weight:400;color:#2F6D7A;">/</span> <span style="color:#20303A;font-weight:400;">DI</span></a>
     <input type="checkbox" id="navtoggle" class="nav-cb" style="display:none;">
     <label for="navtoggle" class="nav-burger" aria-label="Abrir menú"><span></span><span></span><span></span></label>
     <div class="sec-navlinks" style="display:flex;gap:34px;align-items:center;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;">
