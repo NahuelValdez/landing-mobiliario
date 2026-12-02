@@ -959,7 +959,9 @@
     // guardar referencias acá dejaría los botones muertos.
     var lastFocus = null;
     function ov() { return document.getElementById('recorrido-overlay'); }
-    function abierto() { var o = ov(); return o && !o.hidden; }
+    // El render del sitio descarta el atributo hidden, así que el estado real
+    // lo da el display, no el atributo.
+    function abierto() { var o = ov(); return !!o && o.style.display === 'flex'; }
 
     function abrir(e) {
       var o = ov();
