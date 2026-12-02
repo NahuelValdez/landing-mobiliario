@@ -1149,6 +1149,12 @@
     document.addEventListener('DOMContentLoaded', init);
     [0, 300, 800, 1500, 2500, 4000, 6000].forEach(function (ms) { setTimeout(init, ms); });
     window.addEventListener('resize', function () { clearTimeout(window.__cfRz); window.__cfRz = setTimeout(init, 250); });
+    // El cambio de breakpoint es el disparador que importa, y no siempre viene
+    // acompañado de un evento resize: sin esto, al pasar a mobile las cards se
+    // quedan con las transformaciones del carrusel encima de la grilla.
+    var mq = window.matchMedia(MOBILE);
+    if (mq.addEventListener) mq.addEventListener('change', init);
+    else if (mq.addListener) mq.addListener(init);
   })();
 </script>
 </x-dc>
