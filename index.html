@@ -335,6 +335,19 @@
     if (e.target && e.target.id === 'navtoggle') __syncMenuBlur();
   });
 
+  // Volver al inicio tiene que llegar al tope real de la página. El salto a
+  // #inicio alinea el borde de la sección con el viewport, y como la barra es
+  // fija queda tapando la primera línea del hero.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href="#inicio"]');
+    if (!a) return;
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (history.replaceState) {
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+  });
+
   document.addEventListener('click', function (e) {
     // Incluye los <button> del menú (Recorrido abre un overlay en vez de
     // navegar): si el menú no se cierra, queda encima del overlay y el blur
@@ -936,7 +949,7 @@
   </div>
 
   <!-- HERO -->
-  <div id="inicio" class="sec-hero" style="min-height:clamp(560px, calc(100vh - 146px), 820px);padding:60px 48px 44px;position:relative;overflow:hidden;display:grid;grid-template-columns:1fr;grid-template-areas:'text' 'actions';row-gap:26px;align-content:center;">
+  <div id="inicio" class="sec-hero" style="min-height:clamp(560px, calc(100vh - 146px), 820px);scroll-margin-top:120px;padding:60px 48px 44px;position:relative;overflow:hidden;display:grid;grid-template-columns:1fr;grid-template-areas:'text' 'actions';row-gap:26px;align-content:center;">
     <div style="grid-area:text;">
       <p class="hero-eyebrow" style="font-family:'Space Mono',monospace;font-size:13px;letter-spacing:0.16em;text-transform:uppercase;color:#2F6D7A;margin:0 0 22px;animation:rise both;animation-timeline:view();animation-range:entry 0% cover 12%;">Diseñador industrial (UNLP) — <span style="white-space:nowrap;">La Plata, Argentina</span></p>
       <h1 class="hero-title" style="font-family:'Bai Jamjuree',sans-serif;font-weight:400;font-size:clamp(40px,4.8vw,64px);line-height:1.0;letter-spacing:-0.025em;color:#20303A;animation:rise both;animation-timeline:view();animation-range:entry 0% cover 16%;">Desarrollo sistemas<br>de mobiliario <em style="font-style:italic;color:#2F6D7A;">/</em><br>proyectos a medida.</h1>
