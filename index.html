@@ -205,6 +205,12 @@
          animación de entrada "rise" dejaba sin efecto el transform del carrusel. */
       animation: none !important; }
     #proyectos .cf-stage .pcard.cf-on { cursor: default; }
+    /* Al arrastrar el carrusel, el navegador selecciona el contenido y pinta
+       el azul de selección sobre la card. Y las imágenes disparan su arrastre
+       nativo, que compite con el gesto. */
+    #proyectos .cf-stage, #proyectos .cf-stage * {
+      -webkit-user-select: none; -moz-user-select: none; user-select: none; }
+    #proyectos .cf-stage img { -webkit-user-drag: none; user-drag: none; pointer-events: none; }
     #proyectos .cf-stage .pcard.cf-fuera { opacity: 0; pointer-events: none; }
     /* el texto de cada card se muestra aparte, debajo del escenario */
     #proyectos .cf-stage .pcard > p, #proyectos .cf-stage .pcard > h3 { display: none; }
@@ -1459,6 +1465,7 @@
       var puntos = extra.querySelector('.cf-puntos');
 
       cards.forEach(function (c, i) {
+        c.addEventListener('dragstart', function (ev) { ev.preventDefault(); });
         var p = document.createElement('button');
         p.type = 'button';
         p.className = 'cf-punto';
@@ -1467,6 +1474,9 @@
         puntos.appendChild(p);
 
         c.addEventListener('click', function (e) {
+          // Tras un arrastre el navegador dispara un click en la card donde se
+          // soltó; sin esto, "centrar al hacer click" deshacía el movimiento.
+          if (arrastro) { arrastro = false; e.preventDefault(); e.stopPropagation(); return; }
           if (c.classList.contains('cf-on')) return;   // la activa no reacciona
           e.preventDefault(); e.stopPropagation();
           activo = i; refrescar();
@@ -1479,6 +1489,27 @@
       [].forEach.call(extra.querySelectorAll('.cf-flecha'), function (b) {
         b.addEventListener('click', function () { mover(parseInt(b.dataset.cf, 10)); });
       });
+      // Arrastrar para pasar de proyecto: es el gesto que la gente intenta
+      // primero sobre un carrusel, y sin esto el navegador lo toma como una
+      // selección de contenido.
+      var x0 = null, arrastro = false;
+      grid.addEventListener('mousedown', function (e) { x0 = e.clientX; });
+      window.addEventListener('mouseup', function (e) {
+        if (x0 === null) return;
+        var dx = e.clientX - x0; x0 = null;
+        if (Math.abs(dx) > 45) {
+          arrastro = true;
+          setTimeout(function () { arrastro = false; }, 350);
+          mover(dx < 0 ? 1 : -1);
+        }
+      });
+      grid.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+      grid.addEventListener('touchend', function (e) {
+        if (x0 === null) return;
+        var dx = e.changedTouches[0].clientX - x0; x0 = null;
+        if (Math.abs(dx) > 45) mover(dx < 0 ? 1 : -1);
+      }, { passive: true });
+
       document.addEventListener('keydown', function (e) {
         if (esMobile() || !document.body.contains(grid)) return;
         var ov = document.getElementById('recorrido-overlay');
