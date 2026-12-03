@@ -359,6 +359,7 @@
   .ofi-nom { font-family: 'Bai Jamjuree', sans-serif; font-weight: 600; font-size: 15px;
     color: #20303A; transition: color .2s; }
   .ofi-num { font-family: 'Space Mono', monospace; font-size: 10.5px; color: #9a9486; }
+  .ofi-corto { display: none; }
   .ofi-item.on .ofi-nom, .ofi-item:hover .ofi-nom { color: #2F6D7A; }
   .ofi-item:focus-visible { outline: 3px solid #2F6D7A; outline-offset: 2px; }
   .ofi-descs { position: relative; margin-top: 16px; min-height: 76px; }
@@ -378,8 +379,7 @@
   .ofi-barra { display: flex; gap: 6px; padding: 0 4px 9px; }
   .ofi-barra i { width: 9px; height: 9px; border-radius: 50%; background: #4a5d66; display: block; }
   /* La proporción sale de las capturas (~2,45:1), así no hay recorte ni
-     deformación. En mobile se recorta a 16:10, porque a ese ancho una
-     captura tan apaisada quedaría ilegible. */
+     deformación, tampoco en mobile. */
   /* contain y no cover: las capturas no tienen todas la misma proporción y el
      recorte se comía las etiquetas del panel del calculador. El fondo es el
      mismo gris de la interfaz (#ECEBE7), así que el ajuste no se nota. */
@@ -394,15 +394,44 @@
   }
 
   @media (max-width: 860px) {
-    .ofi-sec { padding: 54px 22px !important; }
-    .ofi-cab, .ofi-txt { padding-right: 0; }
-    .ofi-cols { grid-template-columns: 1fr; gap: 28px; }
-    .ofi-marco-wrap { margin-right: 0; }
+    /* La barra es fija y se oculta al bajar: al llegar desde el menú no hay nada
+       que esquivar arriba, y el margen de 80px solo dejaba asomar la sección
+       anterior. El JS de la barra la mantiene oculta durante ese desplazamiento
+       (también al subir), así que el título no queda tapado. */
+    #proyectos, #ofi, #contacto { scroll-margin-top: 0 !important; }
+
+    /* OFI en mobile: la pantalla va primero y el índice pasa a ser tres pestañas
+       debajo de ella. La columna de texto se "disuelve" (display: contents) para
+       poder ordenar sus hijos junto con el marco. */
+    .ofi-sec { padding: 28px 22px 22px !important; }
+    .ofi-cab { padding-right: 0; }
+    .ofi-cab .sec-h2row { flex-direction: row !important; align-items: baseline !important;
+      gap: 0 !important; margin-bottom: 14px !important; padding-bottom: 10px !important; }
+    .ofi-cols { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+    .ofi-txt { display: contents; }
+    .ofi-cat { display: none; }
+    .ofi-lede { order: 1; margin: 0 0 14px; font-size: 14px; line-height: 1.5; }
+    .ofi-marco-wrap { order: 2; margin-right: 0; }
+    .ofi-marco { padding: 8px; border-radius: 10px; }
+    .ofi-barra { padding: 0 3px 7px; }
+    .ofi-barra i { width: 7px; height: 7px; }
     .ofi-pantalla { aspect-ratio: 2.5 / 1; }
-    /* 112px y no 92: ahora las descripciones son absolutas, así que el
-       contenedor ya no crece con el texto. A 360px de ancho la más larga
-       mide 87px, y con 92 quedaba a 5px de desbordar sobre lo de abajo. */
-    .ofi-descs { min-height: 112px; }
+    .ofi-idx { order: 3; margin-top: 14px; display: grid; grid-template-columns: repeat(3, 1fr);
+      border: 1.5px solid #20303A; border-radius: 10px; overflow: hidden; }
+    .ofi-item { justify-content: center; min-height: 48px; padding: 0 4px; border: 0;
+      border-right: 1px solid #D5CEBF; text-align: center; }
+    .ofi-item:last-child { border-right: 0; }
+    .ofi-item.on { background: #20303A; }
+    .ofi-item.on .ofi-nom, .ofi-item.on:hover .ofi-nom { color: #ECE7DD; }
+    .ofi-num { display: none; }
+    .ofi-nom { font-size: 13.5px; }
+    /* El nombre largo sigue en el DOM para lectores de pantalla; a la vista va el corto. */
+    .ofi-largo { position: absolute; width: 1px; height: 1px; overflow: hidden;
+      clip: rect(0 0 0 0); white-space: nowrap; }
+    .ofi-corto { display: inline; }
+    /* 112px y no menos: las descripciones son absolutas, así que el contenedor no
+       crece con el texto. La más larga mide 87px a 360px de ancho. */
+    .ofi-descs { order: 4; margin-top: 14px; min-height: 112px; }
   }
 </style>
 <script>
@@ -436,10 +465,19 @@
     // de fondo se lo aplica a él.
     var item = e.target.closest && e.target.closest('.sec-navlinks a, .sec-navlinks button');
     if (item) { var cb = document.getElementById('navtoggle'); if (cb) { cb.checked = false; __syncMenuBlur(); } }
+    // Un link a una sección, en mobile: se oculta la barra y se la mantiene oculta
+    // hasta que termine el desplazamiento. Sin esto, al ir hacia ARRIBA la barra
+    // reaparece sola (scroll hacia arriba = mostrar) y tapa el título de destino.
+    if (item && item.tagName === 'A' && (item.getAttribute('href') || '').charAt(0) === '#' &&
+        window.matchMedia('(max-width: 860px)').matches) {
+      __navLockUntil = Date.now() + 600;
+      var nv = document.querySelector('.sec-nav'); if (nv) nv.classList.add('nav-hidden');
+    }
   });
   // Cerrar el menú mobile al scrollear + ocultar/mostrar el navbar según dirección (mobile)
   var __lastY = window.scrollY;
   var __nav = null;
+  var __navLockUntil = 0;   // mientras dure, el scroll no muestra ni oculta la barra
   window.addEventListener('scroll', function () {
     var y = window.scrollY;
     var dy = y - __lastY;
@@ -448,7 +486,9 @@
       if (cb && cb.checked) { cb.checked = false; __syncMenuBlur(); }
     }
     if (!__nav) __nav = document.querySelector('.sec-nav');
-    if (__nav && Math.abs(dy) > 4) {
+    var __bloqueada = Date.now() < __navLockUntil;
+    if (__bloqueada) __navLockUntil = Date.now() + 200;           // se prolonga mientras siga el desplazamiento
+    if (__nav && Math.abs(dy) > 4 && !__bloqueada) {
       if (dy > 0 && y > 90) __nav.classList.add('nav-hidden');   // scroll hacia abajo → ocultar
       else if (dy < 0) __nav.classList.remove('nav-hidden');     // scroll hacia arriba → mostrar
     }
@@ -1152,9 +1192,9 @@
         <span class="ofi-cat">Software de gestión</span>
         <p class="ofi-lede">Ordena un proyecto de mobiliario de punta a punta. Desarrollo propio, en uso sobre mis propios casos.</p>
         <div class="ofi-idx" role="tablist" aria-label="Herramientas de OFI">
-        <button type="button" class="ofi-item on" data-ofi="0" role="tab" aria-selected="true"><span class="ofi-nom">Checklist de proyecto</span><span class="ofi-num">01</span></button>
-        <button type="button" class="ofi-item" data-ofi="1" role="tab" aria-selected="false"><span class="ofi-nom">Calculador de pistones a gas</span><span class="ofi-num">02</span></button>
-        <button type="button" class="ofi-item" data-ofi="2" role="tab" aria-selected="false"><span class="ofi-nom">Guías por tipo de mueble</span><span class="ofi-num">03</span></button>
+        <button type="button" class="ofi-item on" data-ofi="0" role="tab" aria-selected="true"><span class="ofi-nom"><span class="ofi-largo">Checklist de proyecto</span><span class="ofi-corto" aria-hidden="true">Checklist</span></span><span class="ofi-num">01</span></button>
+        <button type="button" class="ofi-item" data-ofi="1" role="tab" aria-selected="false"><span class="ofi-nom"><span class="ofi-largo">Calculador de pistones a gas</span><span class="ofi-corto" aria-hidden="true">Calculador</span></span><span class="ofi-num">02</span></button>
+        <button type="button" class="ofi-item" data-ofi="2" role="tab" aria-selected="false"><span class="ofi-nom"><span class="ofi-largo">Guías por tipo de mueble</span><span class="ofi-corto" aria-hidden="true">Guías</span></span><span class="ofi-num">03</span></button>
         </div>
         <div class="ofi-descs">
         <p class="ofi-desc on" data-ofi="0">Seguimiento de la toma de medidas al despiece final, para no perder información entre etapas ni depender de la memoria de una sola persona.</p>
