@@ -330,8 +330,8 @@
   }
 
   /* ---- OFI: índice a la izquierda, pantalla saliéndose por la derecha ---- */
-  .ofi-sec { padding: 76px 0 76px 48px; overflow: hidden; }
-  .ofi-cab { padding-right: 48px; }
+  .ofi-sec { padding: 76px 48px; }
+  .ofi-cab { padding-right: 0; }
   .ofi-cols { display: grid; grid-template-columns: 0.84fr 1.16fr; gap: 38px; align-items: center; }
   .ofi-cat { font-family: 'Space Mono', monospace; font-size: 10.5px; letter-spacing: .12em;
     text-transform: uppercase; color: #2F6D7A; }
@@ -349,8 +349,8 @@
   .ofi-desc { color: #4a565b; font-size: 13.5px; line-height: 1.6; display: none; }
   .ofi-desc.on { display: block; animation: rise .4s cubic-bezier(.2,.7,.2,1) both; }
 
-  .ofi-marco-wrap { margin-right: -140px; }
-  .ofi-marco { background: #20303A; border-radius: 12px 0 0 12px; padding: 10px;
+  .ofi-marco-wrap { margin-right: 0; }
+  .ofi-marco { background: #20303A; border-radius: 12px; padding: 10px;
     box-shadow: 0 22px 50px -16px rgba(28,44,51,.5); }
   .ofi-barra { display: flex; gap: 6px; padding: 0 4px 9px; }
   .ofi-barra i { width: 9px; height: 9px; border-radius: 50%; background: #4a5d66; display: block; }
@@ -367,10 +367,10 @@
   .ofi-cuerpo .fc { height: 44px; }
 
   @media (max-width: 860px) {
-    .ofi-sec { padding: 54px 0 54px 22px !important; }
-    .ofi-cab, .ofi-txt { padding-right: 22px; }
+    .ofi-sec { padding: 54px 22px !important; }
+    .ofi-cab, .ofi-txt { padding-right: 0; }
     .ofi-cols { grid-template-columns: 1fr; gap: 28px; }
-    .ofi-marco-wrap { margin-right: -60px; }
+    .ofi-marco-wrap { margin-right: 0; }
     .ofi-pantalla { height: 240px; }
     .ofi-descs { min-height: 92px; }
   }
