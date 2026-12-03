@@ -233,8 +233,13 @@
       max-width: 620px; margin: 0 auto; display: -webkit-box; -webkit-line-clamp: 3;
       -webkit-box-orient: vertical; overflow: hidden; }
     #proyectos .cf-pie .cf-anim { animation: rise .45s cubic-bezier(.2,.7,.2,1) both; }
-    #proyectos .cf-ctrl { display: flex; align-items: center; justify-content: center;
-      gap: 22px; margin-top: 26px; }
+    /* Flechas a los costados, alineadas con el centro vertical de las cards */
+    #proyectos .cf-ctrl { display: none; }
+    #proyectos .cf-stage > .cf-flecha { position: absolute; z-index: 60;
+      top: calc(min(540px, 44vw) * 0.375); margin-top: -26px; background: #ECE7DD; }
+    #proyectos .cf-stage > .cf-flecha[data-cf="-1"] { left: 0; }
+    #proyectos .cf-stage > .cf-flecha[data-cf="1"] { right: 0; }
+    #proyectos .cf-stage > .cf-flecha:hover { transform: none; background: #20303A; }
     #proyectos .cf-flecha { width: 52px; height: 52px; border-radius: 50%;
       border: 1.5px solid #20303A; background: none; color: #20303A; font-size: 19px;
       cursor: pointer; display: flex; align-items: center; justify-content: center;
@@ -243,7 +248,7 @@
     #proyectos .cf-flecha:focus-visible { outline: 3px solid #2F6D7A; outline-offset: 3px; }
     #proyectos .cf-num { font-family: 'Space Mono', monospace; font-size: 13px;
       color: #5f6b6f; min-width: 76px; text-align: center; }
-    #proyectos .cf-puntos { display: flex; gap: 0; justify-content: center; margin-top: 8px; }
+    #proyectos .cf-puntos { display: flex; gap: 0; justify-content: center; margin-top: 18px; }
     /* El punto se ve chico pero el blanco tocable es de 44px: por debajo de eso
        es incomodo en touch y queda fuera de lo accesible. */
     #proyectos .cf-punto { width: 44px; height: 44px; border: 0; padding: 0; background: none;
@@ -1459,6 +1464,7 @@
           });
           var viejo = sec.querySelector('.cf-extra');
           if (viejo) viejo.remove();
+          [].forEach.call(grid.querySelectorAll(':scope > .cf-flecha'), function (b) { b.remove(); });
           window.__coverflowActivo = false;
         }
         return;
@@ -1490,6 +1496,8 @@
       var pie = extra.querySelector('.cf-pie');
       var num = extra.querySelector('.cf-num');
       var puntos = extra.querySelector('.cf-puntos');
+      [].forEach.call(grid.querySelectorAll(':scope > .cf-flecha'), function (b) { b.remove(); });
+      [].forEach.call(extra.querySelectorAll('.cf-flecha'), function (b) { grid.appendChild(b); });
 
       cards.forEach(function (c, i) {
         c.addEventListener('dragstart', function (ev) { ev.preventDefault(); });
@@ -1533,7 +1541,7 @@
       function refrescar() { cards.forEach(function (c, i) { if (i !== activo && c.classList.contains('cf-dentro')) salir(c); }); pintar(grid, cards, pie, num, puntos); }
       function mover(paso) { activo = (activo + paso + cards.length) % cards.length; refrescar(); }
 
-      [].forEach.call(extra.querySelectorAll('.cf-flecha'), function (b) {
+      [].forEach.call(grid.querySelectorAll(':scope > .cf-flecha'), function (b) {
         b.addEventListener('click', function () { mover(parseInt(b.dataset.cf, 10)); });
       });
       // Arrastrar para pasar de proyecto: es el gesto que la gente intenta
