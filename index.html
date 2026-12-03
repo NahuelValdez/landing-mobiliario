@@ -322,6 +322,52 @@
     .hero-actions.cue-oculto { opacity: 0; pointer-events: none; transition: opacity .5s ease; }
     .hero-actions.cue-oculto .hero-cta-mob { animation-play-state: paused; }
   }
+
+  /* ---- OFI: índice a la izquierda, pantalla saliéndose por la derecha ---- */
+  .ofi-sec { padding: 76px 0 76px 48px; overflow: hidden; }
+  .ofi-cab { padding-right: 48px; }
+  .ofi-cols { display: grid; grid-template-columns: 0.84fr 1.16fr; gap: 38px; align-items: center; }
+  .ofi-cat { font-family: 'Space Mono', monospace; font-size: 10.5px; letter-spacing: .12em;
+    text-transform: uppercase; color: #2F6D7A; }
+  .ofi-lede { color: #4a565b; font-size: 15px; line-height: 1.7; margin: 12px 0 22px; }
+  .ofi-idx { border-top: 1px solid #D5CEBF; }
+  .ofi-item { display: flex; justify-content: space-between; align-items: center; gap: 14px;
+    width: 100%; min-height: 52px; padding: 13px 0; background: none; border: 0;
+    border-bottom: 1px solid #D5CEBF; cursor: pointer; text-align: left; }
+  .ofi-nom { font-family: 'Bai Jamjuree', sans-serif; font-weight: 600; font-size: 15px;
+    color: #20303A; transition: color .2s; }
+  .ofi-num { font-family: 'Space Mono', monospace; font-size: 10.5px; color: #9a9486; }
+  .ofi-item.on .ofi-nom, .ofi-item:hover .ofi-nom { color: #2F6D7A; }
+  .ofi-item:focus-visible { outline: 3px solid #2F6D7A; outline-offset: 2px; }
+  .ofi-descs { position: relative; margin-top: 16px; min-height: 76px; }
+  .ofi-desc { color: #4a565b; font-size: 13.5px; line-height: 1.6; display: none; }
+  .ofi-desc.on { display: block; animation: rise .4s cubic-bezier(.2,.7,.2,1) both; }
+
+  .ofi-marco-wrap { margin-right: -140px; }
+  .ofi-marco { background: #20303A; border-radius: 12px 0 0 12px; padding: 10px;
+    box-shadow: 0 22px 50px -16px rgba(28,44,51,.5); }
+  .ofi-barra { display: flex; gap: 6px; padding: 0 4px 9px; }
+  .ofi-barra i { width: 9px; height: 9px; border-radius: 50%; background: #4a5d66; display: block; }
+  .ofi-pantalla { position: relative; background: #F4F1EA; border-radius: 6px; height: 340px; overflow: hidden; }
+  .ofi-vista { position: absolute; inset: 0; display: none; }
+  .ofi-vista.on { display: flex; animation: rise .45s cubic-bezier(.2,.7,.2,1) both; }
+  .ofi-lat { width: 84px; background: #E6E0D4; border-right: 1px solid #D5CEBF; padding: 13px 9px; flex: none; }
+  .ofi-lat i { display: block; height: 8px; border-radius: 4px; background: #C9C2B2; margin-bottom: 10px; }
+  .ofi-lat i.on { background: #2F6D7A; }
+  .ofi-cuerpo { flex: 1; padding: 14px; }
+  .ofi-cuerpo span { display: block; background: #EAE5DA; border-radius: 5px; margin-bottom: 9px; }
+  .ofi-cuerpo .fa { height: 58px; }
+  .ofi-cuerpo .fb { height: 32px; }
+  .ofi-cuerpo .fc { height: 44px; }
+
+  @media (max-width: 860px) {
+    .ofi-sec { padding: 54px 0 54px 22px !important; }
+    .ofi-cab, .ofi-txt { padding-right: 22px; }
+    .ofi-cols { grid-template-columns: 1fr; gap: 28px; }
+    .ofi-marco-wrap { margin-right: -60px; }
+    .ofi-pantalla { height: 240px; }
+    .ofi-descs { min-height: 92px; }
+  }
 </style>
 <script>
   // Blur de fondo mientras el menú mobile está abierto (se sincroniza con
@@ -1056,16 +1102,38 @@
   </div>
 
   <!-- OFI -->
-  <div id="ofi" class="sec-pad" style="padding:76px 48px;scroll-margin-top:80px;">
-    <div class="sec-h2row" style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #20303A;padding-bottom:18px;margin-bottom:40px;">
-      <h2 style="font-family:'Bai Jamjuree',sans-serif;font-weight:400;font-size:clamp(28px,3.4vw,44px);letter-spacing:-0.02em;color:#20303A;">OFI — software propio de gestión</h2>
-      <p style="font-family:'Space Mono',monospace;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:#5f6b6f;">Desarrollo propio</p>
+  <div id="ofi" class="sec-pad ofi-sec" style="scroll-margin-top:80px;">
+    <div class="ofi-cab">
+      <div class="sec-h2row" style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #20303A;padding-bottom:18px;margin-bottom:38px;">
+        <h2 style="font-family:'Bai Jamjuree',sans-serif;font-weight:400;font-size:clamp(28px,3.4vw,44px);letter-spacing:-0.02em;color:#20303A;">OFI</h2>
+        <p style="font-family:'Space Mono',monospace;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:#5f6b6f;">Desarrollo propio</p>
+      </div>
     </div>
-    <p style="color:#4a565b;font-size:16px;line-height:1.7;max-width:720px;margin-bottom:36px;">En paralelo al diseño, desarrollo OFI: un sistema de gestión para carpinterías y fabricantes de mobiliario a medida, pensado para ordenar un proyecto de punta a punta. Lo uso en mis propios proyectos y lo pulo con cada caso real.</p>
-    <div class="grid-3" style="display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#20303A;border:1px solid #20303A;">
-      <div style="background:#ECE7DD;padding:28px 24px;animation:rise both;animation-timeline:view();animation-range:entry 0% cover 34%;"><span style="font-family:'Space Mono',monospace;font-size:12px;color:#2F6D7A;">01</span><h3 style="font-family:'Bai Jamjuree',sans-serif;font-weight:700;font-size:17px;color:#20303A;margin:8px 0 8px;">Checklist de proyecto</h3><p style="color:#4a565b;font-size:14px;line-height:1.6;">Metodología de seguimiento de la toma de medidas al despiece final, para no perder información entre etapas ni depender de la memoria de una sola persona.</p></div>
-      <div style="background:#ECE7DD;padding:28px 24px;animation:rise both;animation-timeline:view();animation-range:entry 0% cover 34%;"><span style="font-family:'Space Mono',monospace;font-size:12px;color:#2F6D7A;">02</span><h3 style="font-family:'Bai Jamjuree',sans-serif;font-weight:700;font-size:17px;color:#20303A;margin:8px 0 8px;">Calculador de pistones a gas</h3><p style="color:#4a565b;font-size:14px;line-height:1.6;">Resuelve un cálculo que se repite en cada puerta elevable (carga, recorrido y ángulo de apertura según marca y medidas) en segundos, en vez de a mano.</p></div>
-      <div style="background:#ECE7DD;padding:28px 24px;animation:rise both;animation-timeline:view();animation-range:entry 0% cover 34%;"><span style="font-family:'Space Mono',monospace;font-size:12px;color:#2F6D7A;">03</span><h3 style="font-family:'Bai Jamjuree',sans-serif;font-weight:700;font-size:17px;color:#20303A;margin:8px 0 8px;">Guías por tipo de mueble</h3><p style="color:#4a565b;font-size:14px;line-height:1.6;">Manuales de diseño por tipología (cocinas, placares, escritorios) con criterios y errores comunes documentados a partir de proyectos reales.</p></div>
+    <div class="ofi-cols">
+      <div class="ofi-txt">
+        <span class="ofi-cat">Software de gestión</span>
+        <p class="ofi-lede">Ordena un proyecto de mobiliario de punta a punta. Desarrollo propio, en uso sobre mis propios casos.</p>
+        <div class="ofi-idx" role="tablist" aria-label="Herramientas de OFI">
+        <button type="button" class="ofi-item on" data-ofi="0" role="tab" aria-selected="true"><span class="ofi-nom">Checklist de proyecto</span><span class="ofi-num">01</span></button>
+        <button type="button" class="ofi-item" data-ofi="1" role="tab" aria-selected="false"><span class="ofi-nom">Calculador de pistones a gas</span><span class="ofi-num">02</span></button>
+        <button type="button" class="ofi-item" data-ofi="2" role="tab" aria-selected="false"><span class="ofi-nom">Guías por tipo de mueble</span><span class="ofi-num">03</span></button>
+        </div>
+        <div class="ofi-descs">
+        <p class="ofi-desc on" data-ofi="0">Seguimiento de la toma de medidas al despiece final, para no perder información entre etapas ni depender de la memoria de una sola persona.</p>
+        <p class="ofi-desc" data-ofi="1">Resuelve un cálculo que se repite en cada puerta elevable —carga, recorrido y ángulo de apertura según marca y medidas— en segundos, en vez de a mano.</p>
+        <p class="ofi-desc" data-ofi="2">Manuales de diseño por tipología, con criterios y errores comunes documentados a partir de proyectos reales.</p>
+        </div>
+      </div>
+      <div class="ofi-marco-wrap">
+        <div class="ofi-marco">
+          <div class="ofi-barra"><i></i><i></i><i></i></div>
+          <div class="ofi-pantalla">
+          <div class="ofi-vista on" data-ofi="0"><div class="ofi-lat"><i class="on"></i><i></i><i></i><i></i><i></i></div><div class="ofi-cuerpo"><span class="fa"></span><span class="fb"></span><span class="fb"></span><span class="fb"></span><span class="fb"></span><span class="fb"></span></div></div>
+          <div class="ofi-vista" data-ofi="1"><div class="ofi-lat"><i class="on"></i><i></i><i></i><i></i><i></i></div><div class="ofi-cuerpo"><span class="fa"></span><span class="fc"></span><span class="fc"></span><span class="fb"></span></div></div>
+          <div class="ofi-vista" data-ofi="2"><div class="ofi-lat"><i class="on"></i><i></i><i></i><i></i><i></i></div><div class="ofi-cuerpo"><span class="fb"></span><span class="fa"></span><span class="fb"></span><span class="fb"></span><span class="fc"></span></div></div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1449,6 +1517,25 @@
     }
     document.addEventListener('DOMContentLoaded', armar);
     [0, 400, 1200, 2500, 4000].forEach(function (ms) { setTimeout(armar, ms); });
+  })();
+
+  // Índice de OFI: cada herramienta cambia la pantalla de la derecha.
+  // Delegado y sin referencias guardadas, porque el contenido se renderiza
+  // después de que corre este script.
+  (function () {
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('.ofi-item');
+      if (!b) return;
+      var k = b.dataset.ofi;
+      document.querySelectorAll('.ofi-item').forEach(function (x) {
+        var act = x.dataset.ofi === k;
+        x.classList.toggle('on', act);
+        x.setAttribute('aria-selected', act ? 'true' : 'false');
+      });
+      document.querySelectorAll('.ofi-desc, .ofi-vista').forEach(function (x) {
+        x.classList.toggle('on', x.dataset.ofi === k);
+      });
+    });
   })();
 </script>
 </x-dc>
