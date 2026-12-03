@@ -351,8 +351,15 @@
   .ofi-item.on .ofi-nom, .ofi-item:hover .ofi-nom { color: #2F6D7A; }
   .ofi-item:focus-visible { outline: 3px solid #2F6D7A; outline-offset: 2px; }
   .ofi-descs { position: relative; margin-top: 16px; min-height: 76px; }
-  .ofi-desc { color: #4a565b; font-size: 13.5px; line-height: 1.6; display: none; }
-  .ofi-desc.on { display: block; animation: rise .4s cubic-bezier(.2,.7,.2,1) both; }
+  /* Disolvencia: las dos descripciones se superponen y una se desvanece
+     mientras la otra aparece, así que van absolutas y siempre presentes.
+     Va con transition y no con animation a propósito: el estado final de una
+     animación con fill queda pegado al elemento y le gana al CSS, que es lo
+     que dejaba textos viejos encima de los nuevos. */
+  .ofi-desc { position: absolute; inset: 0; color: #4a565b; font-size: 13.5px;
+              line-height: 1.6; opacity: 0; pointer-events: none;
+              transition: opacity .42s ease; }
+  .ofi-desc.on { opacity: 1; pointer-events: auto; }
 
   .ofi-marco-wrap { margin-right: 0; }
   .ofi-marco { background: #20303A; border-radius: 12px; padding: 10px;
@@ -368,8 +375,12 @@
   .ofi-pantalla { position: relative; background: #ECEBE7; border-radius: 6px;
     aspect-ratio: 2.5 / 1; overflow: hidden; }
   .ofi-vista img { width: 100%; height: 100%; object-fit: contain; display: block; }
-  .ofi-vista { position: absolute; inset: 0; display: none; }
-  .ofi-vista.on { display: flex; animation: rise .45s cubic-bezier(.2,.7,.2,1) both; }
+  .ofi-vista { position: absolute; inset: 0; display: flex; opacity: 0;
+               pointer-events: none; transition: opacity .42s ease; }
+  .ofi-vista.on { opacity: 1; pointer-events: auto; }
+  @media (prefers-reduced-motion: reduce) {
+    .ofi-desc, .ofi-vista { transition: none; }
+  }
 
   @media (max-width: 860px) {
     .ofi-sec { padding: 54px 22px !important; }
@@ -377,7 +388,10 @@
     .ofi-cols { grid-template-columns: 1fr; gap: 28px; }
     .ofi-marco-wrap { margin-right: 0; }
     .ofi-pantalla { aspect-ratio: 2.5 / 1; }
-    .ofi-descs { min-height: 92px; }
+    /* 112px y no 92: ahora las descripciones son absolutas, así que el
+       contenedor ya no crece con el texto. A 360px de ancho la más larga
+       mide 87px, y con 92 quedaba a 5px de desbordar sobre lo de abajo. */
+    .ofi-descs { min-height: 112px; }
   }
 </style>
 <script>
