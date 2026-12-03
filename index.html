@@ -1013,20 +1013,23 @@
         </div>
         <p style="font-family:'Space Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#2F6D7A;margin:14px 0 6px;">Corporativo</p><h3 style="font-family:'Bai Jamjuree',sans-serif;font-weight:600;font-size:16px;color:#20303A;">Escritorios para empresa de ingeniería</h3><p style="color:#4a565b;font-size:13px;line-height:1.5;margin-top:6px;">Gestión de producción de herrería, nos propusieron un diseño estándar y le dimos otra impronta para modernizar el espacio. Caños de 70x30x1.6</p>
       </div>
-      <div class="pcard ph-card" aria-hidden="true">
-        <div class="pcard-frame" style="position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;">
-          <div class="ph-marca"><span class="cruz">+</span><span>Foto de obra</span></div>
+      <div class="pcard" style="animation:rise both;animation-timeline:view();animation-range:entry 0% cover 36%;">
+        <div class="pcard-frame" style="position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#20303A;">
+          <div class="pcard-track pt2" style="display:flex;height:100%;width:200%;"><div style="flex:0 0 50.0%;height:100%;"><img data-hero src="assets/escritorio-curvo-1.jpg" alt="Escritorio curvo en gris grafito y gris ceniza" style="width:100%;height:100%;object-fit:cover;display:block;"></div><div style="flex:0 0 50.0%;height:100%;"><img src="assets/escritorio-curvo-2.jpg" alt="Módulo de guardado con nicho abierto junto a la cama" style="width:100%;height:100%;object-fit:cover;display:block;"></div></div>
         </div>
+        <p style="font-family:'Space Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#2F6D7A;margin:14px 0 6px;">Residencial</p><h3 style="font-family:'Bai Jamjuree',sans-serif;font-weight:600;font-size:16px;color:#20303A;">Escritorio curvo con nicho</h3><p style="color:#4a565b;font-size:13px;line-height:1.5;margin-top:6px;">Escritorio flotante en gris grafito sobre módulo de guardado en gris ceniza, dos tonos elegidos por la clienta. La esquina resuelta en curva saca el filo de una circulación angosta, y el nicho abierto del extremo funciona como mesa de luz: el puesto de trabajo y el descanso comparten un mismo mueble.</p>
       </div>
-      <div class="pcard ph-card" aria-hidden="true">
-        <div class="pcard-frame" style="position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;">
-          <div class="ph-marca"><span class="cruz">+</span><span>Render</span></div>
+      <div class="pcard" style="animation:rise both;animation-timeline:view();animation-range:entry 0% cover 36%;">
+        <div class="pcard-frame" style="position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#20303A;">
+          <div class="pcard-track pt2" style="display:flex;height:100%;width:200%;"><div style="flex:0 0 50.0%;height:100%;"><img data-hero src="assets/dormitorio-nina-1.jpg" alt="Dormitorio con revestimiento de pared y tocador flotante" style="width:100%;height:100%;object-fit:cover;display:block;"></div><div style="flex:0 0 50.0%;height:100%;"><img src="assets/dormitorio-nina-2.jpg" alt="Módulo suspendido de guardado con estantes para calzado" style="width:100%;height:100%;object-fit:cover;display:block;"></div></div>
         </div>
+        <p style="font-family:'Space Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#2F6D7A;margin:14px 0 6px;">Residencial</p><h3 style="font-family:'Bai Jamjuree',sans-serif;font-weight:600;font-size:16px;color:#20303A;">Dormitorio infantil — equipamiento integral</h3><p style="color:#4a565b;font-size:13px;line-height:1.5;margin-top:6px;">Revestimiento de pared en listones y paneles, tocador flotante con espejo en la esquina y módulo suspendido de guardado sobre la pared opuesta. Los estantes bajos están dimensionados para el calzado, que queda ordenado y a la vista sin ocupar piso.</p>
       </div>
-      <div class="pcard ph-card" aria-hidden="true">
-        <div class="pcard-frame" style="position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;">
-          <div class="ph-marca"><span class="cruz">+</span><span>Despiece</span></div>
+      <div class="pcard" style="animation:rise both;animation-timeline:view();animation-range:entry 0% cover 36%;">
+        <div class="pcard-frame" style="position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#20303A;">
+          <div class="pcard-track pt2" style="display:flex;height:100%;width:100%;"><div style="flex:0 0 100.0%;height:100%;"><img data-hero src="assets/rack-tv-1.jpg" alt="Rack de TV de pared completa con nicho central e iluminación LED" style="width:100%;height:100%;object-fit:cover;display:block;"></div></div>
         </div>
+        <p style="font-family:'Space Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#2F6D7A;margin:14px 0 6px;">Residencial</p><h3 style="font-family:'Bai Jamjuree',sans-serif;font-weight:600;font-size:16px;color:#20303A;">Rack de TV de pared completa</h3><p style="color:#4a565b;font-size:13px;line-height:1.5;margin-top:6px;">Nicho central abierto para el equipo de audio y puertas de vidrio con marco negro en los extremos. La columna de estantes lleva iluminación LED integrada, y los laterales combinan paneles ranurados con paneles de buñas: dos texturas que dan profundidad a la pared sin sumar volumen.</p>
       </div>
     </div>
   </div>
@@ -1183,8 +1186,12 @@
           cat: ps[0] ? ps[0].textContent.trim() : '',
           titulo: (c.querySelector(':scope > h3') || {}).textContent || '',
           desc: ps.length > 1 ? ps[ps.length - 1].textContent.trim() : '',
+          // Sin duplicados: el carrusel de cada card clona imágenes al principio
+          // y al final para el loop, y acá se contaban como fotos distintas.
           imgs: [].slice.call(c.querySelectorAll('.pcard-track img')).map(function (im) {
             return { src: im.getAttribute('src'), alt: im.getAttribute('alt') || '' };
+          }).filter(function (x, k, todas) {
+            return todas.findIndex(function (y) { return y.src === x.src; }) === k;
           })
         };
       });
