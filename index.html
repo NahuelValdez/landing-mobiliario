@@ -204,7 +204,13 @@
       /* Imprescindible: una animación CSS le gana al style inline, así que la
          animación de entrada "rise" dejaba sin efecto el transform del carrusel. */
       animation: none !important; }
-    #proyectos .cf-stage .pcard.cf-on { cursor: default; }
+    #proyectos .cf-stage .pcard.cf-on { cursor: pointer; }
+    #proyectos .cf-stage .pcard.cf-on.cf-dentro { cursor: default; }
+    /* "Ver imágenes": en la card del medio; al tocarla se entra al proyecto y arranca su secuencia */
+    #proyectos .cf-ver { position: absolute; right: 14px; bottom: 14px; z-index: 5; display: none; align-items: center; gap: 8px;
+      min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: rgba(32,48,58,.84); color: #ECE7DD;
+      font-family: 'Space Mono', monospace; font-size: 12px; letter-spacing: .06em; cursor: pointer; pointer-events: auto; }
+    #proyectos .cf-stage .pcard.cf-on:not(.cf-dentro) .cf-ver { display: inline-flex; }
     /* Al arrastrar el carrusel, el navegador selecciona el contenido y pinta
        el azul de selección sobre la card. Y las imágenes disparan su arrastre
        nativo, que compite con el gesto. */
@@ -775,8 +781,10 @@
         });
       } else {
         // Desktop: se reproduce al pasar el cursor por encima
-        frame.addEventListener('mouseenter', function () { hovering = true; play(); });
-        frame.addEventListener('mouseleave', function () { hovering = false; if (!focused) stop(); });
+        // En el carrusel de proyectos (coverflow) el hover no dispara nada: las imágenes
+        // de un proyecto recién pasan cuando se entra a ese proyecto (click en la card del medio).
+        frame.addEventListener('mouseenter', function () { if (window.__coverflowActivo) return; hovering = true; play(); });
+        frame.addEventListener('mouseleave', function () { if (window.__coverflowActivo) return; hovering = false; if (!focused) stop(); });
       }
     });
   }
@@ -1496,13 +1504,33 @@
           // Tras un arrastre el navegador dispara un click en la card donde se
           // soltó; sin esto, "centrar al hacer click" deshacía el movimiento.
           if (arrastro) { arrastro = false; e.preventDefault(); e.stopPropagation(); return; }
-          if (c.classList.contains('cf-on')) return;   // la activa no reacciona
+          if (c.classList.contains('cf-on')) { if (!c.classList.contains('cf-dentro')) entrar(c); return; }   // la activa: entrar al proyecto
           e.preventDefault(); e.stopPropagation();
           activo = i; refrescar();
         }, true);
       });
 
-      function refrescar() { pintar(grid, cards, pie, num, puntos); }
+      // Entrar a un proyecto: click en la card del medio (o en "Ver imágenes").
+      // Recién ahí arranca la secuencia de imágenes de ese proyecto; al pasar a otro, se frena y vuelve a la 1ra.
+      function entrar(c) {
+        var f = c.querySelector('.pcard-frame');
+        if (!f || typeof f.__setFocus !== 'function') return;
+        c.classList.add('cf-dentro'); f.__setFocus(true);
+      }
+      function salir(c) {
+        var f = c.querySelector('.pcard-frame');
+        c.classList.remove('cf-dentro');
+        if (f && typeof f.__setFocus === 'function') { f.__setFocus(false); if (f.__resetCarousel) f.__resetCarousel(); }
+      }
+      cards.forEach(function (c) {
+        var f = c.querySelector('.pcard-frame');
+        if (!f || f.querySelector('.cf-ver')) return;
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'cf-ver'; b.innerHTML = '&#9654;&nbsp; Ver imágenes';
+        b.setAttribute('aria-label', 'Ver las imágenes de este proyecto');
+        f.appendChild(b);
+      });
+      function refrescar() { cards.forEach(function (c, i) { if (i !== activo && c.classList.contains('cf-dentro')) salir(c); }); pintar(grid, cards, pie, num, puntos); }
       function mover(paso) { activo = (activo + paso + cards.length) % cards.length; refrescar(); }
 
       [].forEach.call(extra.querySelectorAll('.cf-flecha'), function (b) {
