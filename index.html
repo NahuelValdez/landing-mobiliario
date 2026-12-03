@@ -324,8 +324,13 @@
       opacity: 0; transform: translateY(22px);
       animation: cueEntrar .6s ease-out 2.8s forwards,
                  cueRebote 1.8s ease-in-out 3.4s infinite; }
-    /* Una vez que se abandona el inicio, no vuelve a aparecer */
-    .hero-actions.cue-oculto { opacity: 0; pointer-events: none; transition: opacity .5s ease; }
+    /* Una vez que se abandona el inicio, no vuelve a aparecer.
+       El !important es imprescindible: .hero-actions termina su animación
+       heroLiftIn con fill-mode "both", y el estado final de una animación le
+       gana a una declaración normal en la cascada. Sin !important el opacity:0
+       quedaba sin efecto y el botón se veía igual, pero con pointer-events:none
+       aplicado: visible y muerto al tacto. */
+    .hero-actions.cue-oculto { opacity: 0 !important; pointer-events: none; transition: opacity .5s ease; }
     .hero-actions.cue-oculto .hero-cta-mob { animation-play-state: paused; }
   }
 
