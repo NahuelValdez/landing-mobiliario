@@ -1406,11 +1406,24 @@
     grid.dataset.ent = '1';
     cards.forEach(function (c, i) { c.style.setProperty('--d', (i * 80) + 'ms'); });
     grid.classList.add('ent', 'ent-pre');
+    // Las portadas pesan distinto (95 a 195 KB) y cada una carga por su cuenta: si la
+    // animación arrancaba antes, los cuadros "aparecían" vacíos y la imagen entraba
+    // después, en otro orden. Se espera a que las nueve estén decodificadas (con un
+    // tope de 2,5 s por si la conexión es lenta) y recién ahí se anima.
+    var listas = Promise.race([
+      Promise.all(cards.map(function (c) {
+        var im = c.querySelector('img'); if (!im) return null;
+        return im.decode ? im.decode().catch(function () {}) : null;
+      })),
+      new Promise(function (ok) { setTimeout(ok, 2500); })
+    ]);
     var io = new IntersectionObserver(function (es) {
       if (!es[0].isIntersecting) return;
       io.disconnect();
-      grid.classList.remove('ent-pre');
-      setTimeout(function () { grid.classList.remove('ent'); }, 600 + cards.length * 80 + 100);
+      listas.then(function () {
+        grid.classList.remove('ent-pre');
+        setTimeout(function () { grid.classList.remove('ent'); }, 600 + cards.length * 80 + 100);
+      });
     }, { threshold: 0.2, rootMargin: '0px 0px -8% 0px' });
     io.observe(grid);
   }
