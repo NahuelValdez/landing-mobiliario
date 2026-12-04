@@ -1412,7 +1412,9 @@
     // tope de 2,5 s por si la conexión es lenta) y recién ahí se anima.
     var listas = Promise.race([
       Promise.all(cards.map(function (c) {
-        var im = c.querySelector('img'); if (!im) return null;
+        // OJO: la primera <img> de la card es el clon de la última diapositiva (el loop
+        // del carrusel); la portada real es la que tiene data-hero.
+        var im = c.querySelector('img[data-hero]') || c.querySelector('img'); if (!im) return null;
         return im.decode ? im.decode().catch(function () {}) : null;
       })),
       new Promise(function (ok) { setTimeout(ok, 2500); })
