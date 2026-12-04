@@ -176,15 +176,15 @@
       animation: none !important; z-index: auto !important; }
     #proyectos .pcard .pcard-frame::after { content: none !important; }
     /* Entrada de la grilla (opción A "Ascenso"): cada cuadro sube unos píxeles mientras
-       aparece, en orden de lectura. Las clases las pone el JS (.ent-pre = estado previo),
+       aparece, en orden de lectura. Las clases las pone el JS,
        así que sin JS las imágenes se ven normales. Va con !important porque la red de
        seguridad de arriba fija transform y opacity de las cards. */
-    #proyectos .grid-3.ent .pcard { transition: opacity .6s cubic-bezier(.2,.7,.2,1) var(--d, 0ms),
-      transform .6s cubic-bezier(.2,.7,.2,1) var(--d, 0ms) !important; }
-    #proyectos .grid-3.ent.ent-pre .pcard { opacity: 0 !important; transform: translateY(26px) !important; }
-    /* Al armar el estado inicial no debe haber transición: si el "ocultar" también se
-       anima (con su demora escalonada), llegar a la grilla a mitad de ese ocultamiento
-       hace que los cuadros aparezcan en cualquier orden. */
+    #proyectos .grid-3.ent .pcard { transition: opacity .6s cubic-bezier(.2,.7,.2,1),
+      transform .6s cubic-bezier(.2,.7,.2,1) !important; will-change: opacity, transform; }
+    /* Estado previo: casi invisible (no 0) para que el navegador igual pinte la imagen
+       y no tenga que hacerlo recién cuando el cuadro aparece. Cada cuadro sale con su
+       clase .ent-in, que el JS agrega de a uno y en orden. */
+    #proyectos .grid-3.ent .pcard:not(.ent-in) { opacity: .01 !important; transform: translateY(26px) !important; }
     #proyectos .grid-3.ent.ent-nt .pcard { transition: none !important; }
     #proyectos .cf-extra { display: none !important; }
     .sec-contact { padding: 56px 22px !important; }
@@ -1408,8 +1408,7 @@
     var r = grid.getBoundingClientRect();
     if (r.top < window.innerHeight * 0.6 && r.bottom > 0) { grid.dataset.ent = 'omitida'; return; } // ya a la vista
     grid.dataset.ent = '1';
-    cards.forEach(function (c, i) { c.style.setProperty('--d', (i * 80) + 'ms'); });
-    grid.classList.add('ent', 'ent-pre', 'ent-nt');
+    grid.classList.add('ent', 'ent-nt');
     void grid.offsetWidth;                    // se aplica el estado oculto de golpe
     grid.classList.remove('ent-nt');
     // Las portadas pesan distinto (95 a 195 KB) y cada una carga por su cuenta: si la
@@ -1429,8 +1428,17 @@
       if (!es[0].isIntersecting) return;
       io.disconnect();
       listas.then(function () {
-        grid.classList.remove('ent-pre');
-        setTimeout(function () { grid.classList.remove('ent'); }, 600 + cards.length * 80 + 100);
+        // El orden lo da el JS y no las demoras de CSS: cada cuadro arranca recién
+        // después del anterior, así que no puede aparecer uno antes que otro aunque el
+        // navegador se atrase en el primer cuadro. Dos frames de margen para que
+        // el estado inicial ya esté pintado.
+        requestAnimationFrame(function () { requestAnimationFrame(function () {
+          cards.forEach(function (c, i) { setTimeout(function () { c.classList.add('ent-in'); }, i * 110); });
+          setTimeout(function () {
+            grid.classList.remove('ent');
+            cards.forEach(function (c) { c.classList.remove('ent-in'); });
+          }, 600 + cards.length * 110 + 200);
+        }); });
       });
     }, { threshold: 0.2, rootMargin: '0px 0px -8% 0px' });
     io.observe(grid);
