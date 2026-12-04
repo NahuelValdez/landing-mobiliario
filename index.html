@@ -182,6 +182,10 @@
     #proyectos .grid-3.ent .pcard { transition: opacity .6s cubic-bezier(.2,.7,.2,1) var(--d, 0ms),
       transform .6s cubic-bezier(.2,.7,.2,1) var(--d, 0ms) !important; }
     #proyectos .grid-3.ent.ent-pre .pcard { opacity: 0 !important; transform: translateY(26px) !important; }
+    /* Al armar el estado inicial no debe haber transición: si el "ocultar" también se
+       anima (con su demora escalonada), llegar a la grilla a mitad de ese ocultamiento
+       hace que los cuadros aparezcan en cualquier orden. */
+    #proyectos .grid-3.ent.ent-nt .pcard { transition: none !important; }
     #proyectos .cf-extra { display: none !important; }
     .sec-contact { padding: 56px 22px !important; }
     .sec-contact-grid { grid-template-columns: 1fr !important; gap: 28px !important; }
@@ -1405,7 +1409,9 @@
     if (r.top < window.innerHeight * 0.6 && r.bottom > 0) { grid.dataset.ent = 'omitida'; return; } // ya a la vista
     grid.dataset.ent = '1';
     cards.forEach(function (c, i) { c.style.setProperty('--d', (i * 80) + 'ms'); });
-    grid.classList.add('ent', 'ent-pre');
+    grid.classList.add('ent', 'ent-pre', 'ent-nt');
+    void grid.offsetWidth;                    // se aplica el estado oculto de golpe
+    grid.classList.remove('ent-nt');
     // Las portadas pesan distinto (95 a 195 KB) y cada una carga por su cuenta: si la
     // animación arrancaba antes, los cuadros "aparecían" vacíos y la imagen entraba
     // después, en otro orden. Se espera a que las nueve estén decodificadas (con un
